@@ -10,10 +10,20 @@ async function startServer() {
     try {
         await connectDB();
 
-        app.listen(PORT, () => {
+        const server = app.listen(PORT, "0.0.0.0", () => {
             console.log(`Server running on port ${PORT}`);
-            console.log(`http://localhost:${PORT}/health`);
         });
+
+        // Graceful shutdown
+        process.on("SIGTERM", () => {
+            console.log("Shutting down server...");
+
+            server.close(async() => {
+                await pool.end();
+                process.exit(0);
+            });
+        });
+
     } catch (error) {
         console.error("Database connection failed:", error.message);
         await pool.end();
