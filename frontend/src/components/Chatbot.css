@@ -1,0 +1,244 @@
+.meter-chat {
+    position: fixed;
+    right: 28px;
+    bottom: 25px;
+    z-index: 9999;
+    font-family: inherit;
+}
+
+.meter-chat-launcher {
+    width: 60px;
+    height: 60px;
+    border: none;
+    border-radius: 50%;
+    background: #5145e5;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(79, 70, 229, 0.35);
+    transition: 0.2s ease;
+}
+
+.meter-chat-launcher:hover {
+    transform: translateY(-3px);
+    background: #4338ca;
+}
+
+.meter-chat-window {
+    position: absolute;
+    right: 0;
+    bottom: 76px;
+    width: 370px;
+    height: 520px;
+    max-height: calc(100vh - 120px);
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 15px 50px rgba(15, 23, 42, 0.2);
+}
+
+.meter-chat-header {
+    background: #171b2e;
+    color: white;
+    padding: 17px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.meter-chat-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.meter-chat-avatar {
+    width: 40px;
+    height: 40px;
+    background: #5145e5;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.meter-chat-brand h3 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.meter-chat-brand span {
+    display: block;
+    color: #b9bfd1;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.meter-chat-close {
+    color: white;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.meter-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    background: #f8f9fc;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.meter-chat-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.meter-chat-message.user {
+    flex-direction: row-reverse;
+}
+
+.meter-chat-message-icon {
+    min-width: 30px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #e8e7ff;
+    color: #5145e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.meter-chat-message.user .meter-chat-message-icon {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.meter-chat-bubble {
+    max-width: 82%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: white;
+    color: #273047;
+    border: 1px solid #e8eaf0;
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.meter-chat-bubble p {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.meter-chat-message.user .meter-chat-bubble {
+    background: #5145e5;
+    color: white;
+    border-color: #5145e5;
+}
+
+.meter-chat-bubble.typing {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.meter-chat-spinner {
+    animation: meter-chat-spin 1s linear infinite;
+}
+
+@keyframes meter-chat-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.meter-chat-usage {
+    margin-top: 9px;
+    padding-top: 7px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 10px;
+    color: #777f91;
+}
+
+.meter-chat-error {
+    padding: 9px 13px;
+    margin: 0 12px 8px;
+    border-radius: 8px;
+    background: #fff1f2;
+    color: #be123c;
+    font-size: 12px;
+}
+
+.meter-chat-form {
+    padding: 12px;
+    display: flex;
+    gap: 8px;
+    border-top: 1px solid #e9eaf0;
+    background: white;
+}
+
+.meter-chat-form input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #dfe2eb;
+    border-radius: 10px;
+    padding: 11px;
+    outline: none;
+    font-size: 13px;
+}
+
+.meter-chat-form input:focus {
+    border-color: #5145e5;
+}
+
+.meter-chat-form button {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 10px;
+    background: #5145e5;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.meter-chat-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.meter-chat-footer {
+    padding: 7px;
+    text-align: center;
+    font-size: 10px;
+    color: #9299a8;
+    background: white;
+}
+
+@media (max-width: 480px) {
+    .meter-chat {
+        right: 15px;
+        bottom: 15px;
+    }
+    .meter-chat-window {
+        position: fixed;
+        width: auto;
+        height: auto;
+        max-height: 75vh;
+        left: 12px;
+        right: 12px;
+        bottom: 85px;
+    }
+}

@@ -13,6 +13,7 @@ import {
   KeyRound,
   Server,
 } from "lucide-react";
+
 import {
   ResponsiveContainer,
   AreaChart,
@@ -24,9 +25,13 @@ import {
   BarChart,
   Bar,
 } from "recharts";
+
+import Chatbot from "./components/Chatbot";
 import "./App.css";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://flyrank-capstone-billing-api.onrender.com";
 
 function App() {
   const [apiKey, setApiKey] = useState("");
@@ -90,14 +95,14 @@ function App() {
   const apiUsagePercent = usage
     ? Math.min(
         100,
-        (usage.totalApiCalls / subscription.apiLimit) * 100
+        (usage.totalApiCalls / (subscription?.apiLimit || 1)) * 100
       )
     : 0;
 
   const tokenUsagePercent = usage
     ? Math.min(
         100,
-        (usage.totalTokensUsed / subscription.tokenLimit) * 100
+        (usage.totalTokensUsed / (subscription?.tokenLimit || 1)) * 100
       )
     : 0;
 
@@ -119,11 +124,14 @@ function App() {
 
   return (
     <div className="app-shell">
+
+      {/* Sidebar */}
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-icon">
             <Gauge size={23} />
           </div>
+
           <div>
             <h2>MeterFlow</h2>
             <span>Usage & Billing</span>
@@ -136,10 +144,12 @@ function App() {
           <BarChart3 size={18} />
           Overview
         </div>
+
         <div className="nav-item">
           <Activity size={18} />
           Usage Analytics
         </div>
+
         <div className="nav-item">
           <CreditCard size={18} />
           Billing
@@ -148,16 +158,21 @@ function App() {
         <div className="sidebar-bottom">
           <div className="secure-note">
             <ShieldCheck size={19} />
+
             <div>
               <strong>API Protected</strong>
               <span>Tenant authentication</span>
             </div>
           </div>
+
           <p>FlyRank Backend Capstone</p>
         </div>
       </aside>
 
+      {/* Main dashboard */}
       <main className="main-content">
+
+        {/* Header */}
         <header className="topbar">
           <div>
             <div className="breadcrumb">Workspace / Overview</div>
@@ -170,16 +185,21 @@ function App() {
             onClick={loadDashboard}
             disabled={loading}
           >
-            <RefreshCw size={16} className={loading ? "spin" : ""} />
+            <RefreshCw
+              size={16}
+              className={loading ? "spin" : ""}
+            />
             Refresh data
           </button>
         </header>
 
+        {/* API key connection */}
         <section className="connection-panel">
           <div className="connection-heading">
             <div className="connection-icon">
               <KeyRound size={19} />
             </div>
+
             <div>
               <h3>Connect your tenant</h3>
               <p>Enter your API key to load live dashboard data.</p>
@@ -197,14 +217,18 @@ function App() {
               }}
               autoComplete="off"
             />
-            <button onClick={loadDashboard} disabled={loading}>
+
+            <button
+              onClick={loadDashboard}
+              disabled={loading}
+            >
               {loading ? "Connecting..." : "Connect"}
             </button>
           </div>
 
           <div className="server-status">
             <span className="status-dot" />
-            Backend URL: {API_BASE_URL || "Not configured"}
+            Backend URL: {API_BASE_URL}
           </div>
 
           {error && (
@@ -215,11 +239,13 @@ function App() {
           )}
         </section>
 
+        {/* Overview heading */}
         <div className="section-heading">
           <div>
             <h2>Overview</h2>
             <p>Your current subscription and usage statistics.</p>
           </div>
+
           {lastUpdated && (
             <span className="updated-label">
               Updated {lastUpdated}
@@ -227,6 +253,7 @@ function App() {
           )}
         </div>
 
+        {/* Statistics */}
         <section className="stats-grid">
           <StatCard
             icon={<Activity />}
@@ -234,6 +261,7 @@ function App() {
             value={usage?.totalApiCalls ?? "--"}
             note="Current billing period"
           />
+
           <StatCard
             icon={<Zap />}
             label="Tokens Used"
@@ -244,6 +272,7 @@ function App() {
             }
             note="Token consumption"
           />
+
           <StatCard
             icon={<Gauge />}
             label="Remaining API Calls"
@@ -254,6 +283,7 @@ function App() {
             }
             note="Available quota"
           />
+
           <StatCard
             icon={<CreditCard />}
             label="Current Bill"
@@ -266,13 +296,16 @@ function App() {
           />
         </section>
 
+        {/* Quota and billing */}
         <section className="middle-grid">
+
           <div className="panel usage-panel">
             <div className="panel-heading">
               <div>
                 <h3>Quota Consumption</h3>
                 <p>Usage against your plan limits</p>
               </div>
+
               <span className="plan-badge">
                 {subscription?.plan || "No plan"}
               </span>
@@ -297,15 +330,20 @@ function App() {
                 <span>Billing starts</span>
                 <strong>
                   {subscription?.periodStart
-                    ? new Date(subscription.periodStart).toLocaleDateString()
+                    ? new Date(
+                        subscription.periodStart
+                      ).toLocaleDateString()
                     : "--"}
                 </strong>
               </div>
+
               <div>
                 <span>Billing ends</span>
                 <strong>
                   {subscription?.periodEnd
-                    ? new Date(subscription.periodEnd).toLocaleDateString()
+                    ? new Date(
+                        subscription.periodEnd
+                      ).toLocaleDateString()
                     : "--"}
                 </strong>
               </div>
@@ -318,6 +356,7 @@ function App() {
                 <h3>Billing Summary</h3>
                 <p>Current billing breakdown</p>
               </div>
+
               <CreditCard size={20} className="muted-icon" />
             </div>
 
@@ -325,18 +364,21 @@ function App() {
               <span>Plan</span>
               <strong>{billing?.plan || "--"}</strong>
             </div>
+
             <div className="bill-line">
               <span>Base price</span>
               <strong>
                 {charges ? `₹${charges.basePrice}` : "--"}
               </strong>
             </div>
+
             <div className="bill-line">
               <span>API overage</span>
               <strong>
                 {charges ? `₹${charges.apiOverageCharge}` : "--"}
               </strong>
             </div>
+
             <div className="bill-line">
               <span>Token overage</span>
               <strong>
@@ -352,6 +394,7 @@ function App() {
                   : "--"}
               </strong>
             </div>
+
             <div className="billing-footnote">
               <CheckCircle2 size={15} />
               Simulated billing · INR
@@ -359,7 +402,9 @@ function App() {
           </div>
         </section>
 
+        {/* Charts */}
         <section className="charts-grid">
+
           <div className="panel chart-panel">
             <div className="panel-heading">
               <div>
@@ -385,6 +430,7 @@ function App() {
                           stopColor="#6366f1"
                           stopOpacity={0.28}
                         />
+
                         <stop
                           offset="95%"
                           stopColor="#6366f1"
@@ -392,14 +438,25 @@ function App() {
                         />
                       </linearGradient>
                     </defs>
+
                     <CartesianGrid
                       strokeDasharray="3 3"
                       vertical={false}
                       stroke="#e9edf4"
                     />
-                    <XAxis dataKey="date" tickLine={false} />
-                    <YAxis allowDecimals={false} tickLine={false} />
+
+                    <XAxis
+                      dataKey="date"
+                      tickLine={false}
+                    />
+
+                    <YAxis
+                      allowDecimals={false}
+                      tickLine={false}
+                    />
+
                     <Tooltip />
+
                     <Area
                       type="monotone"
                       dataKey="calls"
@@ -432,14 +489,21 @@ function App() {
                       horizontal={false}
                       stroke="#e9edf4"
                     />
-                    <XAxis type="number" allowDecimals={false} />
+
+                    <XAxis
+                      type="number"
+                      allowDecimals={false}
+                    />
+
                     <YAxis
                       type="category"
                       dataKey="endpoint"
                       width={145}
                       tick={{ fontSize: 10 }}
                     />
+
                     <Tooltip />
+
                     <Bar
                       dataKey="calls"
                       fill="#818cf8"
@@ -454,12 +518,14 @@ function App() {
           </div>
         </section>
 
+        {/* Endpoint usage table */}
         <section className="panel history-panel">
           <div className="panel-heading">
             <div>
               <h3>Endpoint Usage Details</h3>
               <p>Breakdown of recorded API activity</p>
             </div>
+
             <Server size={20} className="muted-icon" />
           </div>
 
@@ -474,14 +540,24 @@ function App() {
                     <th>Tokens Used</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {analytics.endpointBreakdown.map((item, index) => (
-                    <tr key={`${item.endpoint}-${item.method}-${index}`}>
-                      <td className="endpoint-cell">{item.endpoint}</td>
-                      <td>
-                        <span className="method-badge">{item.method}</span>
+                    <tr
+                      key={`${item.endpoint}-${item.method}-${index}`}
+                    >
+                      <td className="endpoint-cell">
+                        {item.endpoint}
                       </td>
+
+                      <td>
+                        <span className="method-badge">
+                          {item.method}
+                        </span>
+                      </td>
+
                       <td>{item.totalCalls}</td>
+
                       <td>
                         {Number(item.totalTokens).toLocaleString("en-IN")}
                       </td>
@@ -497,11 +573,20 @@ function App() {
           )}
         </section>
 
+        {/* Footer */}
         <footer className="footer">
           <span>MeterFlow · FlyRank Backend Capstone</span>
           <span>Usage metering and simulated billing</span>
         </footer>
+
       </main>
+
+      {/* Floating AI chatbot */}
+      <Chatbot
+        apiKey={apiKey.trim()}
+        apiBaseUrl={API_BASE_URL}
+      />
+
     </div>
   );
 }
@@ -513,6 +598,7 @@ function StatCard({ icon, label, value, note }) {
         <span className="stat-icon">{icon}</span>
         <span className="stat-note">{note}</span>
       </div>
+
       <p>{label}</p>
       <h2>{value}</h2>
     </div>
@@ -524,19 +610,24 @@ function QuotaBar({ label, used, limit, percent }) {
     <div className="quota-item">
       <div className="quota-label">
         <strong>{label}</strong>
+
         <span>
           {used !== undefined && limit !== undefined
             ? `${Number(used).toLocaleString("en-IN")} / ${Number(limit).toLocaleString("en-IN")}`
             : "--"}
         </span>
       </div>
+
       <div className="progress-track">
         <div
           className="progress-fill"
           style={{ width: `${percent}%` }}
         />
       </div>
-      <span className="quota-percent">{percent.toFixed(1)}% used</span>
+
+      <span className="quota-percent">
+        {percent.toFixed(1)}% used
+      </span>
     </div>
   );
 }
