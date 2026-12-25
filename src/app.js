@@ -4,6 +4,7 @@ import helmet from "helmet";
 import tenantRoutes from "./routes/tenantRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import billingRoutes from "./routes/billingRoutes.js";
+import usageRoutes from "./routes/usageRoutes.js";
 
 const app = express();
 
@@ -25,5 +26,6 @@ app.use("/api/tenants", tenantRoutes);
 // Analytics routes
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/billing", billingRoutes);
+app.use("/api/usage", usageRoutes);
 
 export default app;
