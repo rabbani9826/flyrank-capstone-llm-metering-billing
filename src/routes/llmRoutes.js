@@ -45,8 +45,10 @@ async function validateLLMRequest(req, res, next) {
 
         if (
             systemPrompt !== undefined &&
-            (typeof systemPrompt !== "string" ||
-                systemPrompt.length > 2000)
+            (
+                typeof systemPrompt !== "string" ||
+                systemPrompt.length > 2000
+            )
         ) {
             return res.status(400).json({
                 success: false,
@@ -117,6 +119,7 @@ async function validateLLMRequest(req, res, next) {
     }
 }
 
+// Generate AI response and record usage.
 async function runLLM(req, res) {
     try {
         const {
@@ -131,29 +134,32 @@ async function runLLM(req, res) {
             systemPrompt
         });
 
-        const { promptTokens, completionTokens, totalTokens } =
-        result.usage;
+        const promptTokens = Number(result.usage.promptTokens);
+        const completionTokens = Number(result.usage.completionTokens);
+
+        // Calculate total tokens from prompt and completion tokens.
+        const totalTokens = promptTokens + completionTokens;
 
         const saved = await pool.query(
             `INSERT INTO usage_records (
-                tenant_id,
-                endpoint,
-                request_method,
-                tokens_used,
-                request_hash,
-                usage_type,
-                quantity,
-                idempotency_key,
-                provider,
-                model,
-                prompt_tokens,
-                completion_tokens
-            )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-            ON CONFLICT (tenant_id, idempotency_key)
-            WHERE idempotency_key IS NOT NULL
-            DO NOTHING
-            RETURNING id`, [
+        tenant_id,
+        endpoint,
+        request_method,
+        tokens_used,
+        request_hash,
+        usage_type,
+        quantity,
+        idempotency_key,
+        provider,
+        model,
+        prompt_tokens,
+        completion_tokens
+    )
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+    ON CONFLICT (tenant_id, idempotency_key)
+    WHERE idempotency_key IS NOT NULL
+    DO NOTHING
+    RETURNING id`, [
                 req.tenantId,
                 req.originalUrl,
                 req.method,
