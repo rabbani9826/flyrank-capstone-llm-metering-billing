@@ -23,41 +23,61 @@ export async function generateGroqResponse({
     const model =
         process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
 
-    const completion = await groq.chat.completions.create({
-        model: model,
-        messages: [{
-                role: "system",
-                content: systemPrompt ||
-                    "You are a helpful AI assistant. Give accurate, clear and concise answers."
-            },
-            {
-                role: "user",
-                content: message
-            }
-        ],
-        temperature: 0.7,
-        max_tokens: 1024
-    });
+    try {
+        const completion = await groq.chat.completions.create({
+            model,
+            messages: [{
+                    role: "system",
+                    content: systemPrompt ||
+                        "You are a helpful AI assistant. Give accurate, clear and concise answers."
+                },
+                {
+                    role: "user",
+                    content: message
+                }
+            ],
+            temperature: 0.7,
+            max_tokens: 1024
+        });
 
-    const choices = completion.choices || [];
-    const firstChoice = choices.length > 0 ? choices[0] : null;
-    const answer =
-        firstChoice &&
-        firstChoice.message &&
-        typeof firstChoice.message.content === "string" ?
-        firstChoice.message.content :
-        "";
+        const firstChoice =
+            completion.choices && completion.choices.length > 0 ?
+            completion.choices[0] :
+            null;
 
-    const usage = completion.usage || {};
+        const answer =
+            firstChoice &&
+            firstChoice.message &&
+            typeof firstChoice.message.content === "string" ?
+            firstChoice.message.content :
+            "";
 
-    return {
-        answer: answer,
-        model: model,
-        provider: "groq",
-        usage: {
-            promptTokens: Number(usage.prompt_tokens || 0),
-            completionTokens: Number(usage.completion_tokens || 0),
-            totalTokens: Number(usage.total_tokens || 0)
+        if (!answer.trim()) {
+            throw new Error("Groq returned an empty response");
         }
-    };
+
+        const usage = completion.usage || {};
+
+        return {
+            answer,
+            model,
+            provider: "groq",
+            usage: {
+                promptTokens: Number(usage.prompt_tokens || 0),
+                completionTokens: Number(usage.completion_tokens || 0),
+                totalTokens: Number(usage.total_tokens || 0)
+            }
+        };
+
+    } catch (error) {
+        console.error("GROQ API ERROR:", {
+            message: error.message,
+            status: error.status,
+            code: error.code,
+            type: error.type,
+            errorDetails: error.error
+        });
+
+        throw error;
+    }
 }

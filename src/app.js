@@ -6,6 +6,7 @@ import tenantRoutes from "./routes/tenantRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import billingRoutes from "./routes/billingRoutes.js";
 import llmRoutes from "./routes/llmRoutes.js";
+import usageRoutes from "./routes/usageRoutes.js";
 
 const app = express();
 
@@ -16,12 +17,16 @@ const allowedOrigins = [
 
 app.use(cors({
     origin: allowedOrigins,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "x-api-key", "Idempotency-Key"]
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: [
+        "Content-Type",
+        "x-api-key",
+        "Idempotency-Key"
+    ]
 }));
 
 app.use(helmet());
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (req, res) => {
     res.status(200).json({
@@ -35,5 +40,6 @@ app.use("/api/tenants", tenantRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/llm", llmRoutes);
+app.use("/api/usage", usageRoutes);
 
 export default app;

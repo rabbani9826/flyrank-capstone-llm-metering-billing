@@ -41,6 +41,23 @@ function App() {
   const [error, setError] = useState("");
   const [lastUpdated, setLastUpdated] = useState("");
 
+  const [activeSection, setActiveSection] = useState("overview");
+
+  function navigateTo(section) {
+    setActiveSection(section);
+
+    const targets = {
+      overview: "overview-section",
+      analytics: "analytics-section",
+      billing: "billing-section",
+    };
+
+    document.getElementById(targets[section])?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+
   async function loadDashboard() {
     if (!apiKey.trim()) {
       setError("Please enter your tenant API key.");
@@ -134,26 +151,47 @@ function App() {
 
           <div>
             <h2>MeterFlow</h2>
-            <span>Usage & Billing</span>
+            <span>Usage &amp; Billing</span>
           </div>
         </div>
 
         <div className="nav-label">WORKSPACE</div>
 
-        <div className="nav-item active">
+        <button
+          type="button"
+          className={`nav-item ${
+            activeSection === "overview" ? "active" : ""
+          }`}
+          onClick={() => navigateTo("overview")}
+          style={navButtonStyle}
+        >
           <BarChart3 size={18} />
           Overview
-        </div>
+        </button>
 
-        <div className="nav-item">
+        <button
+          type="button"
+          className={`nav-item ${
+            activeSection === "analytics" ? "active" : ""
+          }`}
+          onClick={() => navigateTo("analytics")}
+          style={navButtonStyle}
+        >
           <Activity size={18} />
           Usage Analytics
-        </div>
+        </button>
 
-        <div className="nav-item">
+        <button
+          type="button"
+          className={`nav-item ${
+            activeSection === "billing" ? "active" : ""
+          }`}
+          onClick={() => navigateTo("billing")}
+          style={navButtonStyle}
+        >
           <CreditCard size={18} />
           Billing
-        </div>
+        </button>
 
         <div className="sidebar-bottom">
           <div className="secure-note">
@@ -170,7 +208,7 @@ function App() {
       </aside>
 
       {/* Main dashboard */}
-      <main className="main-content">
+      <main className="main-content" id="overview-section">
 
         {/* Header */}
         <header className="topbar">
@@ -350,7 +388,10 @@ function App() {
             </div>
           </div>
 
-          <div className="panel billing-panel">
+          <div
+            className="panel billing-panel"
+            id="billing-section"
+          >
             <div className="panel-heading">
               <div>
                 <h3>Billing Summary</h3>
@@ -402,8 +443,11 @@ function App() {
           </div>
         </section>
 
-        {/* Charts */}
-        <section className="charts-grid">
+        {/* Analytics charts */}
+        <section
+          className="charts-grid"
+          id="analytics-section"
+        >
 
           <div className="panel chart-panel">
             <div className="panel-heading">
@@ -590,6 +634,15 @@ function App() {
     </div>
   );
 }
+
+const navButtonStyle = {
+  background: "transparent",
+  border: "none",
+  width: "100%",
+  textAlign: "left",
+  cursor: "pointer",
+  font: "inherit",
+};
 
 function StatCard({ icon, label, value, note }) {
   return (
